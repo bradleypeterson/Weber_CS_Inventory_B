@@ -53,6 +53,8 @@ Application URL on Weber network:
 4. Initialize and seed DB from `api`:
    - `npm run dbinit`
    - `npm run dbseed`
+   - A fresh database starts with zero assets after `npm run dbseed`.
+   - To add fictional demo assets for the Analytics dashboard, optionally run `npm run dbseed:analytics` from the `api` directory after setup.
 5. Run both apps:
    - `web`: `npm run dev`
    - `api`: `npm run dev`
@@ -102,11 +104,6 @@ contact-only records and cannot log in.
 - Added five fictional baseline contacts, linked to SOC.
   D3, DSC, CCE, and D13 contacts have assigned locations;
   the DA contact remains unassigned pending confirmation.
-- Added automatic test-asset generation for rooms with no
-  non-deleted equipment in active buildings.
-- Generated assets cycle through PC, laptop, projector, and
-  printer types, using SOC and Good as test defaults.
-- Existing equipment is preserved by the asset-generation step.
 - Satellite campuses are not included in this expansion.
 
 See [Seeding Scope Notes](seeding-scope-notes.md) for room lists,
@@ -134,7 +131,7 @@ sources, and pending items.
   - `api/src/index.ts` mounts auth first, then token-protected routers.
 - Database lifecycle:
   - `api/src/db/init.ts` recreates schema (drop/recreate behavior).
-  - `api/src/db/seed_data.ts` inserts baseline lookup rows, users, and sample equipment.
+  - `api/src/db/seed_data.ts` seeds reference data, buildings, rooms, contacts, and users.
 - Procedure layer:
   - `api/src/db/procedures/*` holds SQL data access used by route handlers.
 - Validation:
