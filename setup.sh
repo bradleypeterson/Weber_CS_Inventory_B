@@ -1,19 +1,22 @@
-#!/bin/bash
-echo -e "\033[1;36mStarting Weber CS Tech Inventory Tracker Setup...\033[0m"
+#!/usr/bin/env bash
+set -e
+cd -- "$(dirname -- "$0")"
 
-NODE_VER=$(node -v)
-if [[ ! "$NODE_VER" =~ ^v22 ]]; then
-    echo -e "\033[1;31mERROR: Node v22 is strictly required.\033[0m"
+if [[ "$(node -v)" != v22.* ]]; then
+    echo 'Setup requires Node.js 22.x.' >&2
     exit 1
 fi
 
-for dir in @types api web; do
-    (cd "$dir" && npm ci) || exit 1
+# Each package owns a lockfile. A failed install must stop setup before env creation.
+for package in @types api web; do
+    (cd -- "$package" && npm ci)
 done
 
-if [ ! -f web/.env ]; then
+# Preserve configured endpoints and leave database credentials to the operator.
+if [[ ! -f web/.env ]]; then
     printf '%s\n' 'VITE_API_URL=http://localhost:8080' > web/.env
 fi
-if [ ! -f api/.env ]; then
-    printf '%s\n' 'WARNING: api/.env not found; create it before running dbinit.' >&2
+if [[ ! -f api/.env ]]; then
+    echo 'Create api/.env before initializing the database.' >&2
 fi
+echo 'Setup complete!'
