@@ -1,0 +1,2 @@
+# Git Bash and Unix shells require LF in launch and setup scripts.
+*.sh text eol=lf
