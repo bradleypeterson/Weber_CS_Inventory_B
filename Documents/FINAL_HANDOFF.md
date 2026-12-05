@@ -1,6 +1,6 @@
 # Final Handoff: Weber CS Tech Inventory Tracker
 
-Last updated: September 28, 2026
+Last updated: December 5, 2026
 
 Application URL on Weber network:
 `http://timetracker.users.weber.edu/inventory-group2`
@@ -25,15 +25,13 @@ Application URL on Weber network:
 
 ### Current known issues / sticky bugs
 
-- `api` automated test chain is partially blocked on Node runtime compatibility:
-  - `npm test` passes import/helper and asset-schema tests, then fails in auth tests with `buffer-equal-constant-time` (`SlowBuffer.prototype` error on Node `v20.20.0`).
-  - Workaround: use build verification (`npm run build`) and targeted endpoint checks until jwt dependency path is modernized.
-- Frontend production build warns about large chunks (Vite warning >500kB), but build succeeds.
+- The My Requests navigation entry currently requires `ADD_EDIT_ASSETS`, even though the API supports any authenticated user viewing their own requests. If the intended audience is all signed-in users, change the dashboard availability rule in `web/src/navigation/Configuration.tsx`.
 
 ### Verified at handoff
 
 - `api`: `npm run build` passes.
 - `web`: `npm run build` passes.
+- `api`: `npm test` passes all discovered API test files.
 - Database init/seed flow works with the current scripts (`dbinit`, `dbseed`) and required `.env` values.
 
 ## 2) Clean Handoff Documentation
@@ -143,6 +141,20 @@ sources, and pending items.
 - CSV Preview/Import: `web/src/dashboards/ImportDataDashboard/*` + `api/src/imports/*`
 - Audit Initiation/History/Details/Notes: `web/src/dashboards/Audit*` + `api/src/audit/*`
 - System Notes UI/API: `web/src/dashboards/SystemNotesDashboard/*` + `api/src/systemNotes/*`
+- My Asset Requests: `web/src/dashboards/MyAssetRequestsDashboard/*` + `web/src/api/approvalRequests.ts` + `api/src/approvalRequests/userRequests.ts`
+  - The dashboard fetches the signed-in user's request history and displays the tag, description, request date, status, review date, and review note.
+  - `GET /approval-requests/my-requests` is authenticated but does not require the approval permission. Its handler takes the user ID from the validated session, and `getUserAssetRequests` filters by `RequestedBy`; the client does not supply a user ID.
+  - The separate admin pending/review routes remain restricted to `APPROVE_ASSET_REQUESTS`.
+  - The dashboard is currently under the Assets menu and gated by `ADD_EDIT_ASSETS`.
+
+### Changes committed by Hayden Swain-Schmit
+
+- **Audit API consistency (September 2026):** Standardized audit equipment, details, initiation, and submission calls on the shared web API helpers and real API response shapes. Audit API methods live in `web/src/api/audit.ts`; scan-item remains a direct request because its response format is nonstandard.
+- **Frontend loading/performance (September 2026):** Lazy-loaded dashboard routes and changed large PDF/export libraries to load on demand. The API also accepts requests from Vite preview on port 4173. The route-splitting change reduced the initial JavaScript bundle from about 1,065 kB to 424 kB.
+- **Asset approval workflow (October 2026):** Added the `ApprovalRequest` table and the request path for asset additions that require approval. Permission 8 (`APPROVE_ASSET_REQUESTS`) controls the review queue; authorized reviewers can approve or deny requests and include a review note. Approval creates the asset and records the result.
+- **Authorization and permission semantics (October–November 2026):** Added permission checks and a shared backend route-policy registry. Changing another user's permissions requires both permission 6 (user management) and permission 7 (permission management). Users retain access to their own user details/departments without permission 6.
+- **My Asset Requests (November 2026):** Added the authenticated `GET /approval-requests/my-requests` endpoint, which derives the requester ID from the validated session and returns only that user's asset requests. Added the AJV-validated web API client and dashboard for request status and reviewer feedback.
+- **Fall 2026 ERD (November 2026):** Added the editable diagram at `Documents/ERD_fall_2026.drawio` and its PDF export at `Documents/ERD_updated_fall_2026.drawio.pdf`.
 
 ### Notification status (important)
 
