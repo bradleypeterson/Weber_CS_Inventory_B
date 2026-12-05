@@ -1,5 +1,4 @@
 import { DB_NAME, pool } from "./index";
-import { seedAnalyticsAssets } from "./analyticsSeed";
 
 async function seedDatabase() {
   try {
@@ -491,79 +490,6 @@ async function seedDatabase() {
        WHERE p.WNumber IN ('W01111120', 'W01111121', 'W01111122', 'W01111123', 'W01111124')
          AND d.Abbreviation = 'SOC';`
     );
-
-    await pool.query(
-      `INSERT INTO Equipment(TagNumber, SerialNumber, Description, ContactPersonID, LocationID, DepartmentID, AssetClassID, FiscalYearID, ConditionID, DeviceTypeID, Manufacturer, PartNumber, Rapid7, CrowdStrike, ArchiveStatus, PONumber, SecondaryNumber, AccountingDate, AccountCost) VALUES
-        ('1', '1', 'Laptop', 1, 1, 1, 3, 1, 1, 2, 'Dell', '1', TRUE, TRUE, FALSE, '1', '1', '2025-01-01', 1000),
-        ('2', '2', 'TV', 2, 2, 2, 1, 1, 2, 8, 'Samsung', '2', FALSE, FALSE, FALSE, '2', '2', '2025-01-01', 800),
-        ('3', '3', 'Projector', 1, 1, 1, 2, 1, 5, 7, 'Samsung', '3', FALSE, FALSE, TRUE, '3', '3', '2024-01-01', 200);
-        `
-    );
-
-    // Fictional assets: one per empty active room, cycling PC/LT/PJ/PR by room ID.
-    // Existing assets are retained. SOC/Good are test defaults.
-    // Keep this after the original assets so their IDs remain valid for notes and audits.
-    await pool.query(
-      `INSERT INTO Equipment (
-        TagNumber, SerialNumber, Description, LocationID, DepartmentID,
-        DeviceTypeID, ConditionID, AssetClassID, Rapid7, CrowdStrike, ArchiveStatus
-      )
-      SELECT
-        CONCAT('TEST-LOC-', l.LocationID),
-        CONCAT('SN-TEST-LOC-', l.LocationID),
-        CASE MOD(l.LocationID - 1, 4)
-          WHEN 0 THEN 'Test PC' WHEN 1 THEN 'Test Laptop'
-          WHEN 2 THEN 'Test Projector' ELSE 'Test Printer'
-        END,
-        l.LocationID,
-        (SELECT DepartmentID FROM Department WHERE Abbreviation = 'SOC' AND Deleted = FALSE),
-        (SELECT DeviceTypeID FROM DeviceType
-         WHERE Abbreviation = CASE MOD(l.LocationID - 1, 4)
-           WHEN 0 THEN 'PC' WHEN 1 THEN 'LT' WHEN 2 THEN 'PJ' ELSE 'PR' END
-           AND Deleted = FALSE),
-        (SELECT ConditionID FROM \`Condition\` WHERE ConditionAbbreviation = 'GD' AND Deleted = FALSE),
-        (SELECT AssetClassID FROM AssetClass
-         WHERE Abbreviation = CASE WHEN MOD(l.LocationID - 1, 4) = 2 THEN 'CE' ELSE 'CP' END
-           AND Deleted = FALSE),
-        FALSE, FALSE, FALSE
-      FROM Location l
-      JOIN Building b ON b.BuildingID = l.BuildingID AND b.Deleted = FALSE
-      WHERE l.Deleted = FALSE
-        AND NOT EXISTS (
-          SELECT 1 FROM Equipment e
-          WHERE e.LocationID = l.LocationID AND e.Deleted = FALSE
-        );`
-    );
-
-    await pool.query(
-      `INSERT INTO Archive (ArchivedBy, EquipmentID, ArchivedDate) VALUES
-        (1, 3, '2025-01-01 12:00:00');
-        `
-    );
-
-    await pool.query(
-      `INSERT INTO Note (CreatedBy, EquipmentID, Note, CreatedAt) VALUES
-        (1, 1, 'Note for Laptop 1', '2025-02-01 12:00:00'),
-        (1, 1, 'Note for Laptop 2', '2025-02-02 12:00:00'),
-        (2, 2, 'Note for TV', '2025-02-03 12:00:00');
-        `
-    );
-
-    await pool.query(
-      `INSERT INTO Audit (CreatedBy, LocationID, AuditTime) VALUES
-        (1, 1, '2025-01-01 11:00:00');
-        `
-    );
-
-    await pool.query(
-      `INSERT INTO AuditDetails (AuditID, EquipmentID, AuditNote, AuditStatusID) VALUES
-        (1, 1, 'Found in room', 1),
-        (1, 2, 'Found in room', 1),
-        (1, 3, 'This needs to be archived', 2);
-        `
-    );
-
-    await seedAnalyticsAssets(pool);
     console.log("Dummy data succesfully inserted");
   } catch (error) {
     console.error("Error: ", error);

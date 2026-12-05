@@ -71,13 +71,6 @@
 
 ## Additional seed data still recommended
 
-## Fictional assets for room testing
-
-- Removed the individual inserts for TEST-CAE141, TEST-CAE142 and TEST-CCE127 from the seed. Fresh databases now receive generated assets for those rooms through the shared insertion below. The three previously inserted local DB records remain unchanged.
-- Added one fictional asset per active room with no non-deleted equipment, cycling PC/LT/PJ/PR by LocationID. Existing equipment is preserved. Deleted rooms/buildings are excluded; an archived but non-deleted asset also counts as existing equipment.
-- Generated tags are TEST-LOC-<LocationID> and serials SN-TEST-LOC-<LocationID>. Defaults: SOC, Good, no contact, not archived, Rapid7/CrowdStrike false. Projectors use asset class CE; the other three types use CP. These are test assignments, not real inventory.
-- Local DB validation before removing the individual seed inserts: inserted 251 assets (PC 62, LT 62, PJ 63, PR 64), zero uncovered active rooms. Repeating this asset-only insertion added zero rows. Reference lookups and identifier collisions were checked before committing the transaction. Fresh seed counts/types differ because the three rooms now use the shared allocation.
-- This does not make the entire seed script safe to rerun on populated databases; its earlier inserts are still initial-load operations. DA still has no room and receives no generated asset.
 
 - Complete baseline contact coverage by confirming DA's building identity and room, then assigning its test contact. All other target Davis buildings have linked contacts in the seed.
 - Keep one non-admin seeded user per major operational role (asset editor, auditor, read-only) for QA coverage.
