@@ -32,6 +32,8 @@ beforeEach(() => {
   vi.mocked(updateAuditNotes).mockResolvedValue(true);
 });
 
+// Both audit IDs share the same route component. Changing only the query string
+// exercises draft isolation without manufacturing an unmount in the test.
 function mount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(

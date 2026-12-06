@@ -60,6 +60,7 @@ function AssetRoutes() {
   );
 }
 
+// BrowserRouter uses the real history entry that the Details Back button inspects.
 function mount() {
   render(<BrowserRouter><AuthProvider><AssetRoutes /></AuthProvider></BrowserRouter>);
 }
