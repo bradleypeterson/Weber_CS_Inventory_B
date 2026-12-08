@@ -1,9 +1,11 @@
 # Final Handoff: Weber CS Tech Inventory Tracker
 
-Last updated: December 5, 2026
+Last updated: December 8, 2026
 
 Application URL on Weber network:
 `http://timetracker.users.weber.edu/inventory-group2`
+
+The [Fall 2026 handoff video](Fall_2026_Final_Handoff_Video.mp4) walks through the project.
 
 ## 1) Polishing the Application
 
@@ -29,10 +31,19 @@ Application URL on Weber network:
 
 ### Verified at handoff
 
-- `api`: `npm run build` passes.
-- `web`: `npm run build` passes.
-- `api`: `npm test` passes all discovered API test files.
-- Database init/seed flow works with the current scripts (`dbinit`, `dbseed`) and required `.env` values.
+Retested December 8 on Windows with Node.js 22.23.4, npm 11.6.2 and MySQL 9.2.
+
+| Check | Result |
+| --- | --- |
+| PowerShell and Git Bash setup | Both installed all three packages from their lockfiles. The second run preserved the frontend endpoint. |
+| Development launchers | Both served the Vite entry page and an API response. A salt request missing its required user ID returned HTTP 400. |
+| Database initialization and seeds | A disposable database had 9 users and 0 assets after `dbinit` and `dbseed`. The optional `dbseed:analytics` added 130 demo assets. |
+| Package checks | `npm test` and `npm run build` passed in both packages with API environment variables set. Six API test files and 46 web tests passed. |
+
+Run `node --test tests/setup-workflows.test.mjs` from the root to check the Node version guard,
+failed installs, fresh setup, preservation of custom environment files, and launch commands.
+On Windows, set `BASH_EXE` to Git Bash's full `bin/bash.exe` path to exercise both shells.
+On macOS/Linux the suite runs Bash.
 
 ## 2) Clean Handoff Documentation
 
@@ -45,17 +56,15 @@ Application URL on Weber network:
 
 ### Startup checklist
 
-1. Install dependencies in all packages.
-2. Create `web/.env` and `api/.env`.
-3. Confirm MySQL is running and credentials are valid.
+1. Install Node.js 22.x. On Windows, choose a checkout path without `&` to avoid errors in npm's generated batch files.
+2. Run `.\setup.ps1` (Windows) or `bash setup.sh` (macOS/Linux). Setup creates `web/.env` on first use. Create `api/.env` using the variables below.
+3. Confirm MySQL is running and the credentials can initialize your local development database.
 4. Initialize and seed DB from `api`:
    - `npm run dbinit`
    - `npm run dbseed`
    - A fresh database starts with zero assets after `npm run dbseed`.
    - To add fictional demo assets for the Analytics dashboard, optionally run `npm run dbseed:analytics` from the `api` directory after setup.
-5. Run both apps:
-   - `web`: `npm run dev`
-   - `api`: `npm run dev`
+5. Run `.\start_dev.ps1` or `bash start_dev.sh` from the root. Alternatively, run `npm run dev` in each of `api` and `web`.
 
 ### Required environment variables
 
@@ -82,16 +91,16 @@ The initial password is `a`, unless changed in the local database.
 |---|---|
 | W01111111 | Full administrator access |
 | W01111115 | Asset editing |
-| W01111116 | Asset editing, archiving, and CSV import |
-| W01111117 | Contact and list-option management |
-| W01111118 | User and permission management |
+| W01111116 | Asset editing, archiving, CSV import and request approval |
+| W01111117 | Contact and list-option management and request approval |
+| W01111118 | User and permission management and request approval |
 | W01111119 | No assigned permissions |
 
-Analytics access requires at least one assigned application permission (IDs 1–7).
+Analytics access requires at least one assigned application permission (IDs 1–8).
 Users without permissions, including W01111119, do not see the Analytics route;
 direct calls to `GET /analytics/assets` return 403. Allowed users retain the existing
 asset scope: permissions 1–2 are limited to assigned departments, while any of
-permissions 3–7 grants the existing admin-equivalent scope across departments.
+permissions 3–8 grants the existing admin-equivalent scope across departments.
 
 The five baseline contacts (W01111120–W01111124) are
 contact-only records and cannot log in.
@@ -147,6 +156,14 @@ sources, and pending items.
   - The separate admin pending/review routes remain restricted to `APPROVE_ASSET_REQUESTS`.
   - The dashboard is currently under the Assets menu and gated by `ADD_EDIT_ASSETS`.
 
+### Danny's changes
+
+- **Development setup.** Both scripts check Node 22, install from each lockfile, and stop on a failed install. Setup and launch scripts resolve package paths relative to the scripts. [Setup and configuration](../readme.md)
+- **Navigation and scanning.** User Details has a Back action and prompts when leaving edit mode. New Audit refocuses the barcode input while leaving text entry and keyboard shortcuts alone. The [frontend guide](FRONTEND_GUIDE.md) covers route registration.
+- **Asset search.** Text, page, row count, and draft and applied filters persist per user in the current tab. A blocked storage write falls back to memory. Asset Details returns viewers to the previous route or to Search on direct entry. [Search verification](sprint4-asset-search-verification.md)
+- **Session isolation.** A token change replaces the React Query client, clears the previous caches and cancels pending authenticated requests. The session-cache tests cover late responses after a cross-tab logout.
+- **Audit notes.** Back offers to discard or keep unsaved edits. Failed saves retain drafts for retry, pending saves disable Back, and changing audits starts a separate editor. See `web/src/test/auditNotesNavigation.test.tsx` for regression cases.
+
 ### Changes committed by Hayden Swain-Schmit
 
 - **Audit API consistency (September 2026):** Standardized audit equipment, details, initiation, and submission calls on the shared web API helpers and real API response shapes. Audit API methods live in `web/src/api/audit.ts`; scan-item remains a direct request because its response format is nonstandard.
@@ -175,17 +192,16 @@ sources, and pending items.
 
 ### High-priority unfinished items
 
-1. Resolve Node/JWT test runtime incompatibility in auth test path (`buffer-equal-constant-time`) so `api` test suite is fully green.
-2. Complete a production-grade notification subsystem only if SMTP access is approved (queueing, retries, templates, audit logs, and user preferences).
-3. Finish permission-policy centralization to remove remaining duplicated checks across some route handlers and UI guards.
-4. Improve List Options UX (bulk edits, discoverability, clearer add/archive flows).
-5. Add integration tests for end-to-end flows (auth -> assets -> audit -> system notes) against a disposable DB.
+1. Complete a production-grade notification subsystem only if SMTP access is approved (queueing, retries, templates, audit logs, and user preferences).
+2. Finish permission-policy centralization to remove remaining duplicated checks across some route handlers and UI guards.
+3. Improve List Options UX (bulk edits, discoverability, clearer add/archive flows).
+4. Add integration tests for end-to-end flows (auth -> assets -> audit -> system notes) against a disposable DB.
 
 ### Medium-priority cleanup
 
-1. Reduce frontend bundle size via route/component splitting.
+1. Monitor bundle size as dashboards change. Routes and PDF export libraries already load on demand.
 2. Replace direct `fetch` usage in isolated spots with shared API helper conventions for consistent error handling.
-3. Expand seed strategy for semester turnover (role-specific starter accounts, controlled fake data volume).
+3. Review starter roles and reference data with the next cohort. Demo assets can be loaded separately with `dbseed:analytics`.
 
 ## 4) Final Semester Goals: Met vs Unmet
 
@@ -209,8 +225,7 @@ sources, and pending items.
 
 ### Backlog / Stretch goals
 
-- Check in/ checkout ..
-  - TODO
+- Asset check-in and checkout remain a backlog item.
 
 ### Why some goals were unmet
 
