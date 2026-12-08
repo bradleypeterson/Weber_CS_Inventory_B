@@ -6,6 +6,7 @@ import {
   saveAssetSearchState
 } from "./assetSearchStorage";
 
+// A storage failure leaves an in-memory snapshot even after jsdom storage is cleared.
 beforeEach(clearAssetSearchState);
 
 describe("asset search storage", () => {

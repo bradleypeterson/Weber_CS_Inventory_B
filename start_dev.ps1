@@ -1,3 +1,6 @@
-Write-Host "Launching API and Web servers..." -ForegroundColor Cyan
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd api; title API Server; npm run dev"
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd web; title Web Server; npm run dev"
+Write-Host "Launching API and Web servers..."
+# Give each server its own console and package directory, even when invoked elsewhere.
+foreach ($package in 'api', 'web') {
+    Start-Process powershell -WorkingDirectory (Join-Path $PSScriptRoot $package) `
+        -ArgumentList '-NoProfile', '-NoExit', '-Command', 'npm.cmd run dev'
+}

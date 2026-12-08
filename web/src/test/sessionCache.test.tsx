@@ -17,6 +17,7 @@ beforeEach(() => {
 function mountSession(loadAssets: (token: string) => Promise<string>) {
   localStorage.setItem("token", "first-token");
   localStorage.setItem("personID", "7");
+  // Retain the old client so a late callback can be delivered after the next login.
   const clients = new Map<string, QueryClient>();
 
   function Session() {

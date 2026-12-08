@@ -15,6 +15,7 @@ vi.mock("../elements/MultiSelect/MultiSelect", () => ({
 
 it("waits for department permissions before sanitizing restored filters", async () => {
   api.departments.mockResolvedValue([{ DepartmentID: 1, Name: "Computing" }, { DepartmentID: 2, Name: "Science" }]);
+  // Delay the permission response past the options response, as on a cold page load.
   let resolve!: (value: { DepartmentID: number[] }) => void;
   api.user.mockImplementation(() => new Promise((done) => { resolve = done; }));
   const setFilter = vi.fn();

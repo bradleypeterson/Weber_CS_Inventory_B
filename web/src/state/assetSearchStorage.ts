@@ -11,6 +11,8 @@ export type AssetSearchState = {
   selectedFilters: AssetSearchFilters;
 };
 
+// A quota error can leave an older, readable snapshot in sessionStorage.
+// Once a write fails, prefer this user's in-memory copy until logout.
 const fallback = new Map<number, AssetSearchState>();
 const memoryOnly = new Set<number>();
 
@@ -35,9 +37,10 @@ function parse(raw: unknown): AssetSearchState {
   const value = raw as Partial<AssetSearchState>;
   return {
     searchText: typeof value.searchText === "string" ? value.searchText : "",
-    page: Number.isSafeInteger(value.page) && Number(value.page) > 0 ? Number(value.page) : 1,
-    pageSize: ASSET_PAGE_SIZES.includes(value.pageSize as AssetPageSize) ? value.pageSize as AssetPageSize : 10,
+    page: typeof value.page === "number" && Number.isSafeInteger(value.page) && value.page > 0 ? value.page : 1,
+    pageSize: ASSET_PAGE_SIZES.find(size => size === value.pageSize) ?? 10,
     filters: parseFilters(value.filters),
+    // Older snapshots only have applied filters. Resume editing from those selections.
     selectedFilters: parseFilters(value.selectedFilters ?? value.filters)
   };
 }

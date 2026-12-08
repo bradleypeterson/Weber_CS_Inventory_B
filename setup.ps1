@@ -1,21 +1,27 @@
-Write-Host "Starting Weber CS Tech Inventory Tracker Setup..." -ForegroundColor Cyan
-
-# 1. Check for Strict Node v22 Requirement
+$ErrorActionPreference = 'Stop'
+Write-Host "Starting Weber CS Tech Inventory Tracker setup..."
 $nodeVersion = node -v
-if ($nodeVersion -notmatch "^v22") {
-    Write-Host "ERROR: Node v22 is strictly required. You are currently running $nodeVersion." -ForegroundColor Red
-    exit 1
+if ($LASTEXITCODE -ne 0 -or $nodeVersion -notmatch '^v22\.') {
+    throw "Setup requires Node.js 22.x. Detected: $nodeVersion"
 }
-# 2. Clean Install Dependencies
-Write-Host "`nInstalling dependencies..." -ForegroundColor Yellow
-cd @types; npm ci; cd ..
-cd api; npm ci; cd ..
-cd web; npm ci; cd ..
-# 3. Environment Variable Scaffolding
-if (-not (Test-Path "web\.env")) {
-    [System.IO.File]::WriteAllText((Join-Path (Get-Location) "web\.env"), "VITE_API_URL=http://localhost:8080", [System.Text.UTF8Encoding]::new($false))
+
+# npm ci needs each package's lockfile. Stop at the first failed install.
+foreach ($package in '@types', 'api', 'web') {
+    Push-Location -LiteralPath (Join-Path $PSScriptRoot $package)
+    try {
+        npm.cmd ci
+        if ($LASTEXITCODE -ne 0) { throw "npm ci failed in $package (exit $LASTEXITCODE)." }
+    } finally {
+        Pop-Location
+    }
 }
-if (-not (Test-Path "api\.env")) {
-    Write-Host "`nWARNING: api/.env not found! Create it manually before running dbinit." -ForegroundColor Red
+
+# Keep local overrides on repeat runs. API credentials are supplied by the operator.
+$webEnv = Join-Path $PSScriptRoot 'web/.env'
+if (-not (Test-Path -LiteralPath $webEnv)) {
+    [IO.File]::WriteAllText($webEnv, "VITE_API_URL=http://localhost:8080", [Text.UTF8Encoding]::new($false))
 }
-Write-Host "`nSetup complete!" -ForegroundColor Cyan
+if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'api/.env'))) {
+    Write-Warning 'Create api/.env before initializing the database.'
+}
+Write-Host "Setup complete!"

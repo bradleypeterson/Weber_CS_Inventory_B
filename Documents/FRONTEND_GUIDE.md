@@ -1,6 +1,8 @@
 # Frontend Onboarding Guide
 This section is for new frontend contributors working within the `web/` directory.
 
+<!-- Route keys also identify stored filters. Recheck the navigation tests when renaming labels. -->
+
 ## Design references
 - `Documents/Archive/First Group - Pre 2026/Wireframes.zip`
 - `Documents/Archive/First Group - Pre 2026/UI Feedback.docx`
@@ -24,7 +26,7 @@ This section is for new frontend contributors working within the `web/` director
 - Logged-out users only get the Login route until auth is present.
 ## How new pages are added
 1. Create the dashboard component in `web/src/dashboards`.
-2. Register it in `web/src/navigation/Configuration.tsx`.
+2. Export the dashboard component as the default export and register it with `lazy(() => import(...))` in `web/src/navigation/Configuration.tsx`. The router supplies the shared `Suspense` fallback.
 3. Set `availability` permissions and optionally add filters and tabs to the configuration.
 ## New page definition of done
 1. Route is registered and opens correctly.

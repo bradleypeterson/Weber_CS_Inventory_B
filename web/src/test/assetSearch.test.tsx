@@ -41,6 +41,7 @@ const rows = Array.from({ length: 140 }, (_, index) => ({
   DeviceType: "Laptop"
 })) as AssetOverview[];
 
+// Expose the draft and applied selections independently so navigation can test both.
 function FilterControls() {
   const { filters, selectedFilters, selectFilter, apply, resetFilters } = useFilters();
   return <>

@@ -2,6 +2,8 @@
 
 Asset search remembers text, page, row count, applied filters, and pending filter selections within the current browser tab. Logout clears this state. Asset selection checkboxes and dialogs are not saved.
 
+<!-- This records the Sprint 4 scope. The Sprint 5 suite also exercises the real Details Back button. -->
+
 ## Automated checks
 
 From `web`, run `npm ci`, `npm test`, and `npm run build`. The regression suite exercises the real search dashboard, authentication provider, filter provider, and router lifecycle with a simulated asset-details destination and mocked API data. It also verifies delayed department permissions, storage failures, migration, and logout isolation.
